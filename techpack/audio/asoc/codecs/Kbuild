@@ -240,7 +240,7 @@ ifneq ($(filter y, $(CONFIG_MACH_XIAOMI_ENUMA) $(CONFIG_MACH_XIAOMI_ELISH)),)
 else
 	obj-y	+= cs35l41/
 endif
-	obj-y	+= tfa98xx/
+#	obj-y	+= tfa98xx/
 	obj-y	+= rouleur/
 	obj-y	+= wsa883x/
 	obj-y	+= sdm660_cdc/
