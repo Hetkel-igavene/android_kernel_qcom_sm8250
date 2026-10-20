@@ -2708,22 +2708,20 @@ static int dp_display_init_aux_switch(struct dp_display_private *dp)
 	struct notifier_block nb;
 
 	if (!dp->pdev->dev.of_node) {
-		DP_ERR("cannot find dev.of_node\n");
-		rc = -ENODEV;
-		goto end;
+		DP_WARN("cannot find dev.of_node, skip aux switch\n");
+		return 0;
 	}
 
 	dp->aux_switch_node = of_parse_phandle(dp->pdev->dev.of_node,
 			phandle, 0);
 	if (!dp->aux_switch_node) {
-		DP_WARN("cannot parse %s handle\n", phandle);
-		rc = -ENODEV;
-		goto end;
+		DP_WARN("cannot parse %s handle, skip aux switch\n", phandle);
+		return 0;
 	}
 
 	if (strcmp(dp->aux_switch_node->name, "fsa4480")) {
 		DP_DEBUG("Not an fsa4480 aux switch\n");
-		goto end;
+		return 0;
 	}
 
 	nb.notifier_call = dp_display_fsa4480_callback;
@@ -2731,13 +2729,12 @@ static int dp_display_init_aux_switch(struct dp_display_private *dp)
 
 	rc = fsa4480_reg_notifier(&nb, dp->aux_switch_node);
 	if (rc) {
-		DP_ERR("failed to register notifier (%d)\n", rc);
-		goto end;
+		DP_WARN("failed to register notifier (%d), continue without aux switch\n", rc);
+		return 0;
 	}
 
 	fsa4480_unreg_notifier(&nb, dp->aux_switch_node);
-end:
-	return rc;
+	return 0;
 }
 
 static int dp_display_mst_install(struct dp_display *dp_display,
