@@ -514,3 +514,27 @@ endif
 always		:= $(dtb-y)
 subdir-y	:= $(dts-dirs)
 clean-files    := *.dtb *.dtbo
+
+# Xiaomi sm8250 device overlays (ported from old baseline)
+ifeq ($(CONFIG_BUILD_ARM64_DT_OVERLAY),y)
+dtbo-$(CONFIG_ARCH_KONA) += \
+	umi-sm8250-overlay.dtbo \
+	alioth-sm8250-overlay.dtbo \
+	thyme-sm8250-overlay.dtbo \
+	penrose-sm8250-overlay.dtbo \
+	penrose-sm8250-overlay-v1.dtbo \
+	penrose-sm8250-overlay-v1.1.dtbo \
+	penrose-sm8250-overlay-v2.dtbo \
+	penrose-sm8250-overlay-v2.1.dtbo \
+	penrose-sm8250-overlay-v9.dtbo
+
+umi-sm8250-overlay.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+alioth-sm8250-overlay.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+thyme-sm8250-overlay.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+penrose-sm8250-overlay.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+penrose-sm8250-overlay-v1.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+penrose-sm8250-overlay-v1.1.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+penrose-sm8250-overlay-v2.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+penrose-sm8250-overlay-v2.1.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+penrose-sm8250-overlay-v9.dtbo-base := kona.dtb kona-v2.dtb kona-v2.1.dtb
+endif
