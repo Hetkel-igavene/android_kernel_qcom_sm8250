@@ -1730,6 +1730,65 @@ config BUILD_ARM64_DT_OVERLAY
 	  overlay in the compilation.
 endmenu
 
+menu "Xiaomi board selection"
+
+config MACH_XIAOMI_ALIOTH
+	bool "alioth board"
+	help
+	  Support for Redmi K40
+
+config MACH_XIAOMI_APOLLO
+	bool "apollo board"
+	help
+	  Support for Mi 10T (Pro) / Redmi K30S Ultra
+
+config MACH_XIAOMI_CAS
+	bool "cas board"
+	help
+	  Support for Mi 10 Ultra
+
+config MACH_XIAOMI_CMI
+	bool "cmi board"
+	help
+	  Support for Mi 10 Pro
+
+config MACH_XIAOMI_LMI
+	bool "lmi board"
+	help
+	  Support for Redmi K30 Pro / Poco F2 Pro
+
+config MACH_XIAOMI_THYME
+	bool "thyme board"
+	help
+	  Support for Mi 10S
+
+config MACH_XIAOMI_UMI
+	bool "umi board"
+	help
+	  Support for Mi 10
+
+config MACH_XIAOMI_ELISH
+	bool "elish board"
+	help
+	  Support for Mi Pad 5 Pro
+
+config MACH_XIAOMI_ENUMA
+	bool "enuma board"
+	help
+	  Support for Mi Pad 5 Pro 5G
+
+config MACH_XIAOMI_PSYCHE
+	bool "psyche board"
+	help
+	  Support for Mi 12X
+
+config MACH_XIAOMI_PENROSE
+	bool "penrose board"
+	help
+	  Support for BlackShark 4
+
+endmenu
+
 config COMPAT
 	bool "Kernel support for 32-bit EL0"
 	depends on ARM64_4K_PAGES || EXPERT
