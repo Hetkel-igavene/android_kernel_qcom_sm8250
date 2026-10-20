@@ -284,3 +284,8 @@ mbhc_dlkm-y := $(MBHC_OBJS)
 
 obj-$(CONFIG_SND_SOC_MSM_HDMI_CODEC_RX) += hdmi_dlkm.o
 hdmi_dlkm-y := $(HDMICODEC_OBJS)
+
+# Xiaomi penrose/alioth smart PA (ported)
+ifeq ($(KERNEL_BUILD), 1)
+obj-y += cs35l41/
+endif
