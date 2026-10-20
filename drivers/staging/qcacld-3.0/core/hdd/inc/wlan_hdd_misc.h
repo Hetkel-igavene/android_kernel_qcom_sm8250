@@ -29,6 +29,10 @@
  * instances of the driver with different module names, prepend MULTI_IF_NAME
  * to the filenames.
  */
+#ifndef DYNAMIC_SINGLE_CHIP
+#define DYNAMIC_SINGLE_CHIP "qca6390"
+#endif
+
 #ifdef DYNAMIC_SINGLE_CHIP
 #define PREFIX DYNAMIC_SINGLE_CHIP "/"
 #else
