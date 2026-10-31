@@ -1119,3 +1119,17 @@ And public attribution of xiaomi platforms(like penrose and so and)
 	qca,bt-vdd-dig-supply = <&pm8150_s6>;
 	qca,bt-vdd-dig-voltage-level = <950000 950000>;
 };
+
+/* ramoops：放在 dfps_data 之后的空洞里，紧接 0x9e400000。
+ * 注意这是 dtbo/DTB 内容，AK3 只刷 Image 不会生效，需要单独刷 dtbo。
+ */
+&reserved_memory {
+	ramoops: ramoops@9e400000 {
+		compatible = "ramoops";
+		reg = <0x0 0x9e400000 0x0 0x400000>;
+		record-size = <0x10000>;
+		console-size = <0x200000>;
+		pmsg-size = <0x100000>;
+		no-map;
+	};
+};

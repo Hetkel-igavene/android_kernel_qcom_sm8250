@@ -49,7 +49,7 @@ enum print_reason {
 	PR_DEBUG        = BIT(3),
 };
 
-static int debug_mask = PR_OEM;
+static int debug_mask; /* 默认 0，避免充电中断刷屏；需要调试时 echo 0x4 > /sys/module/bq25790/parameters/debug_mask */
 module_param_named(debug_mask, debug_mask, int, 0600);
 
 #define bq_dbg(reason, fmt, ...)                        \
@@ -293,6 +293,12 @@ static int bq25790_set_revese_gpio(struct bq25790 *bq, bool enable)
 {
 	int ret, val;
 
+	/* DT 没有 reverse-boost-gpio 时 of_get_named_gpio 返回 -ENOENT，
+	 * 不能把 -2 传给 gpio_direction_output，否则每次充电中断都 WARN。
+	 */
+	if (!gpio_is_valid(bq->reverse_gpio))
+		return 0;
+
 	if (enable) {
 		val = REVERSE_VBUS_ENABLE;
 	} else {
@@ -312,6 +318,9 @@ static int bq25790_set_revese_gpio(struct bq25790 *bq, bool enable)
 static int bq25790_set_arti_vbus_disable(struct bq25790 *bq, bool disable)
 {
 	int ret, val;
+
+	if (!gpio_is_valid(bq->arti_vbus_gpio))
+		return 0;
 
 	if (disable) {
 		val = ARTI_VBUS_DISABLE;
