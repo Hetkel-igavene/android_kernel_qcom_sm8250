@@ -1246,6 +1246,27 @@ SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
 
 	down_read(&uts_sem);
 	memcpy(&tmp, utsname(), sizeof(tmp));
+#if defined(CONFIG_KSU) && defined(CONFIG_FAKE_UNAME_FOR_BPF)
+	/*
+	 * Android 的 bpfloader/netd 会按内核版本决定加载哪套 BPF 程序。
+	 * 我们已经 backport 了大量 5.10/5.15 的 BPF 补丁，能力上够，
+	 * 但 4.19 的版本号会让它们走降级路径。
+	 *
+	 * 这里只对这几个进程、且只对 root 伪造 release，不动全局 utsname，
+	 * 其他所有进程看到的仍是真实版本。
+	 */
+	if (current_uid().val == 0) {
+		if (!strncmp(current->comm, "bpfloader", 9) ||
+		    !strncmp(current->comm, "netbpfload", 10) ||
+		    !strncmp(current->comm, "netd", 4) ||
+		    !strncmp(current->comm, "uprobestats", 11)) {
+			strscpy(tmp.release, CONFIG_FAKE_UNAME_RELEASE,
+				sizeof(tmp.release));
+			pr_info("fake uname: %s/%d release=%s\n",
+				current->comm, current->pid, tmp.release);
+		}
+	}
+#endif
 	up_read(&uts_sem);
 	if (copy_to_user(name, &tmp, sizeof(tmp)))
 		return -EFAULT;

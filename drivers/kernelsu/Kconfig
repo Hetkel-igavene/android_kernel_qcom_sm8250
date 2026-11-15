@@ -143,4 +143,23 @@ config KSU_HEURISTIC_IN_TREE_BUILD
 	help
 	  Note: if youre building out-of-tree, configure by editing ksu.c #defines instead.
 
+config FAKE_UNAME_FOR_BPF
+	bool "Spoof uname release for bpfloader/netd"
+	depends on KSU
+	default n
+	help
+	  Android 的 bpfloader/netd/uprobestats 会读内核 release 决定加载哪套
+	  BPF 程序。本选项只对这几个进程（且仅 root）在 newuname() 返回值里
+	  伪造 release，不修改全局 utsname，其他进程看到的仍是真实版本。
+
+	  用于内核已 backport 足够多 BPF 补丁、但版本号仍为 4.19 的场景。
+
+config FAKE_UNAME_RELEASE
+	string "Fake uname release string"
+	depends on FAKE_UNAME_FOR_BPF
+	default "5.15.207"
+	help
+	  newuname() 对 bpfloader/netd 等进程返回的 release 字符串。
+	  建议与所 backport 的 BPF 能力对应的内核版本一致。
+
 endmenu
