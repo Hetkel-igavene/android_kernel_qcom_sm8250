@@ -236,4 +236,19 @@ source "drivers/gpu/msm/Kconfig"
 source "drivers/energy_model/Kconfig"
 source "drivers/kernelsu/Kconfig"
 
+config FAKE_UNAME_FOR_BPF
+	bool "Spoof uname release for bpfloader/netd"
+	depends on KSU
+	default n
+	help
+	  Spoof uname release for bpfloader/netd/uprobestats (aptkernel style).
+
+config FAKE_UNAME_RELEASE
+	string "Fake uname release string"
+	depends on FAKE_UNAME_FOR_BPF
+	default "5.15.207"
+	help
+	  release string returned to bpfloader/netd/uprobestats.
+
+
 endmenu
