@@ -1546,11 +1546,17 @@ static int fg_set_property(struct power_supply *psy,
 			bq->optimiz_soc = bq->batt_soc;
 		break;
 	case POWER_SUPPLY_PROP_AUTHENTIC:
-		bq->verify_digest_success = !!val->intval;
+		/*
+		 * The ported HyperOS batterysecret cannot compute a matching FG
+		 * digest for bq27z561 (fg_id/algorithm mismatch), so it always
+		 * reports failure and would keep BMS_FG_VERIFY voting FCC=2A,
+		 * capping charging at ~15W. Treat the battery as verified and
+		 * never apply the 2A penalty.
+		 */
+		bq->verify_digest_success = true;
 		if (!bq->fcc_votable)
 			bq->fcc_votable = find_votable("FCC");
-		vote(bq->fcc_votable, BMS_FG_VERIFY, !bq->verify_digest_success,
-			!bq->verify_digest_success ? 2000000 : 0);
+		vote(bq->fcc_votable, BMS_FG_VERIFY, false, 0);
 		break;
 	case POWER_SUPPLY_PROP_CHIP_OK:
 		bq->fake_chip_ok = !!val->intval;
@@ -2653,6 +2659,7 @@ static int bq_fg_probe(struct i2c_client *client,
 	memcpy(bq->regs, regs, NUM_REGS);
 
 	i2c_set_clientdata(client, bq);
+	bq->verify_digest_success = true;
 
 	bq_parse_dt(bq);
 
