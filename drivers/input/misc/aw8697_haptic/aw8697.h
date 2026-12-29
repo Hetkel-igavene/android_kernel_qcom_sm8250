@@ -368,9 +368,9 @@ struct qti_hap_config {
 
 #ifdef ENABLE_PIN_CONTROL
 const char * const pctl_names[] = {
-	"aw8697_reset_reset",
-	"aw8697_reset_active",
-	"aw8697_interrupt_active",
+	"awinic_reset_low",
+	"awinic_reset_high",
+	"awinic_interrupt_high",
 };
 #endif
 struct aw8697 {

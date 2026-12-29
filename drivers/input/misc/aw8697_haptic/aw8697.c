@@ -270,6 +270,192 @@ static char aw8697_rtp_name[][AW8697_RTP_NAME_MAX] = {
 	{"signal_transition_rtp.bin"},//191
 	{"haptics_video_rtp.bin"},//192
 };
+
+static char aw8697_rtp_thirteen_name[][AW8697_RTP_NAME_MAX] = {
+	{"aw8697_rtp_1.bin"}, //8
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"aw8697_rtp_1.bin"},
+	{"21_AcousticGuitar_RTP.bin"}, //21
+	{"Blues_RTP.bin"}, //22 (empty)
+	{"23_Candy_P_RTP.bin"},
+	{"24_Carousel_P_RTP.bin"},
+	{"25_Celesta_P_RTP.bin"},
+	{"26_Childhood_P_RTP.bin"},
+	{"27_Country_P_RTP.bin"},
+	{"28_Cowboy_P_RTP.bin"},
+	{"Echo_RTP.bin"}, //29 (empty)
+    {"30_Fairyland_P_RTP.bin"},
+    {"31_Fantasy_P_RTP.bin"},
+    {"32_FieldTrip_P_RTP.bin"},
+    {"33_Glee_P_RTP.bin"},
+	{"Glockenspiel_RTP.bin"},
+    {"35_IceLatte_P_RTP.bin"},
+    {"36_KungFu_P_RTP.bin"},
+	{"Leisure_RTP.bin"}, //37 (empty)
+    {"38_Lollipop_P_RTP.bin"},
+    {"39_MiMix2_P_RTP.bin"},
+    {"40_Mi_P_RTP.bin"},
+    {"41_MiHouse_P_RTP.bin"},
+    {"42_MiJazz_P_RTP.bin"},
+    {"43_MiRemix_P_RTP.bin"},
+    {"44_MountainSpring_P_RTP.bin"},
+    {"45_Orange_P_RTP.bin"},
+    {"46_WindChime_P_RTP.bin"},
+    {"47_SpaceAge_P_RTP.bin"},
+    {"48_ToyRobot_P_RTP.bin"},
+    {"49_Vigor_P_RTP.bin"},
+    {"50_Bottle_P_RTP.bin"},
+    {"51_Bubble_P_RTP.bin"},
+    {"52_Bullfrog_P_RTP.bin"},
+    {"53_Burst_P_RTP.bin"},
+    {"54_Chirp_P_RTP.bin"},
+    {"55_Clank_P_RTP.bin"},
+    {"56_Crystal_P_RTP.bin"},
+    {"57_FadeIn_P_RTP.bin"},
+    {"58_FadeOut_P_RTP.bin"},
+    {"59_Flute_P_RTP.bin"},
+    {"60_Fresh_P_RTP.bin"},
+    {"61_Frog_P_RTP.bin"},
+    {"62_Guitar_P_RTP.bin"},
+    {"63_Harp_P_RTP.bin"},
+    {"64_IncomingMessage_P_RTP.bin"},
+    {"65_MessageSent_P_RTP.bin"},
+    {"66_Moment_P_RTP.bin"},
+    {"67_NotificationXylophone_P_RTP.bin"},
+    {"68_Potion_P_RTP.bin"},
+    {"69_Radar_P_RTP.bin"},
+    {"70_Spring_P_RTP.bin"},
+	{"71_Swoosh_P_RTP.bin"},
+    {"72_GestureUpSlide_P_RTP.bin"},
+    {"73_fodMotionPlanet_P_RTP.bin"},
+    {"74_ChargeWire_P_RTP.bin"},
+    {"75_ChargeWireless_P_RTP.bin"},
+    {"76_UnlockFailed_P_RTP.bin"},
+    {"77_fodMotion1_P_RTP.bin"},
+    {"78_fodMotion2_P_RTP.bin"},
+    {"79_fodMotion3_P_RTP.bin"},
+    {"80_fodMotion4_P_RTP.bin"},
+    {"81_fodMotionAurora_P_RTP.bin"},
+	{"82_FaceIDWrong2_P_RTP.bin"},
+    {"83_uninstallAnimation_P_RTP.bin"},
+    {"84_uninstallDialog_P_RTP.bin"},
+    {"85_screenshot_P_RTP.bin"},
+    {"86_lockscreenCameraEntry_P_RTP.bin"},
+    {"87_launcherEdit_P_RTP.bin"},
+    {"88_launcherIconSelection_P_RTP.bin"},
+	{"taskcard_remove_rtp.bin"}, //89 (empty)
+    {"90_taskCleanAll_P_RTP.bin"},
+    {"91_newIconFolder_P_RTP.bin"},
+    {"92_notificationRemove_P_RTP.bin"},
+    {"93_notificationCleanall_P_RTP.bin"},
+	{"notification_setting_rtp.bin"}, //94 (empty)
+	{"game_turbo_rtp.bin"}, //95 (empty)
+    {"96_nfcCard_P_RTP.bin"},
+	{"wakeup_voice_assistant_rtp.bin"}, //97 (empty)
+    {"98_nfcCardSlow_P_RTP.bin"},
+	{"aw8697_rtp_1.bin"}, //99 (placeholder)
+	{"aw8697_rtp_1.bin"}, //100 (placeholder)
+    {"101_offlineCountdown_P_RTP.bin"},
+	{"scene_bomb_injury_RTP.bin"}, //102 (empty)
+    {"103_sceneBomb_P_RTP.bin"},
+    {"104_doorOpen_P_RTP.bin"},
+	{"aw8697_rtp_1.bin"}, //105 (placeholder)
+    {"106_sceneStep_P_RTP.bin"},
+    {"107_crawl_P_RTP.bin"},
+    {"108_scopeOn_P_RTP.bin"},
+    {"109_scopeOff_P_RTP.bin"},
+    {"110_magazineQuick_P_RTP.bin"},
+    {"111_grenade_P_RTP.bin"},
+    {"112_sceneGetshot_P_RTP.bin"},
+    {"113_grenadeExplosion_P_RTP.bin"},
+    {"114_punch_P_RTP.bin"},
+    {"115_pan_P_RTP.bin"},
+    {"116_bandage_P_RTP.bin"},
+	{"aw8697_rtp_1.bin"}, //117 (placeholder)
+    {"118_sceneJump_P_RTP.bin"},
+    {"119_vehiclePlane_P_RTP.bin"},
+    {"120_sceneOpenparachute_P_RTP.bin"},
+    {"121_sceneCloseparachute_P_RTP.bin"},
+    {"122_vehicleCollision_P_RTP.bin"},
+    {"123_vehicleBuggy_P_RTP.bin"},
+    {"124_vehicleDacia_P_RTP.bin"},
+    {"125_vehicleMoto_P_RTP.bin"},
+    {"126_firearmsAkm_P_RTP.bin"},
+    {"127_firearmsM16a4_P_RTP.bin"},
+	{"aw8697_rtp_1.bin"}, //128 (placeholder)
+    {"129_firearmsAwm_P_RTP.bin"},
+    {"130_firearmsMini14_P_RTP.bin"},
+    {"131_firearmsVss_P_RTP.bin"},
+    {"132_firearmsQbz_P_RTP.bin"},
+    {"133_firearmsUmp9_P_RTP.bin"},
+    {"134_firearmsDp28_P_RTP.bin"},
+    {"135_firearmsS1897_P_RTP.bin"},
+	{"aw8697_rtp_1.bin"}, //136 (placeholder)
+    {"137_firearmsP18c_P_RTP.bin"},
+	{"aw8697_rtp_1.bin"}, //138 (placeholder)
+	{"aw8697_rtp_1.bin"}, //139 (placeholder)
+    {"140_cfmKillOne_P_RTP.bin"},
+    {"141_cfmHeadshot_P_RTP.bin"},
+    {"142_cfmMultiKill_P_RTP.bin"},
+    {"143_cfmKillOneStrong_P_RTP.bin"},
+    {"144_cfmHeadshotStrong_P_RTP.bin"},
+    {"145_cfmMultiKillStrong_P_RTP.bin"},
+    {"146_cfmWeaponGrenadeExplode_P_RTP.bin"},
+    {"147_cfmWeaponGrenadeKillOne_P_RTP.bin"},
+    {"148_cfmImpactFleshNormal_P_RTP.bin"},
+    {"149_cfmWeaponC4Installed_P_RTP.bin"},
+    {"150_cfmHeroAppear_P_RTP.bin"},
+    {"151_cfmUIRewardOpenBox_P_RTP.bin"},
+    {"152_cfmUIRewardTask_P_RTP.bin"},
+    {"153_cfmWeaponBLTShoot_P_RTP.bin"},
+    {"154_Atlantis_P_RTP.bin"},
+    {"155_DigitalUniverse_P_RTP.bin"},
+    {"156_Reveries_P_RTP.bin"},
+    {"157_fodMotionTriang_P_RTP.bin"},
+    {"158_fodMotionFlare_P_RTP.bin"},
+    {"159_fodMotionRipple_P_RTP.bin"},
+    {"160_fodMotionSpiral_P_RTP.bin"},
+    {"161_gameboxLaunch_P_RTP.bin"},
+    {"162_GestureBackPull_P_RTP.bin"},
+    {"163_GestureBackRelease_P_RTP.bin"},
+    {"164_alert_P_RTP.bin"},
+    {"165_feedbackNegativeLight_P_RTP.bin"},
+    {"166_feedbackNeutral_P_RTP.bin"},
+    {"167_feedbackPositive_P_RTP.bin"},
+    {"168_fingerprintRecord_P_RTP.bin"},
+    {"169_lockdown_P_RTP.bin"},
+    {"170_slidingDamping_P_RTP.bin"},
+    {"171_todoAlldone_P_RTP.bin"},
+    {"172_uninstallAnimationIcon_P_RTP.bin"},
+    {"173_signalButtonHighlight_P_RTP.bin"},
+    {"174_signalButtonNegative_P_RTP.bin"},
+    {"175_signalButton_P_RTP.bin"},
+    {"176_signalClockHigh_P_RTP.bin"},
+    {"177_signalClock_P_RTP.bin"},
+    {"178_signalClockUnit_P_RTP.bin"},
+    {"179_signalInputbox_P_RTP.bin"},
+    {"180_signalKeyHigh_P_RTP.bin"},
+    {"181_signalKeyUnit_P_RTP.bin"},
+    {"182_signalListHighlight_P_RTP.bin"},
+    {"183_signalList_P_RTP.bin"},
+    {"184_signalPicker_P_RTP.bin"},
+    {"185_signalPopup_P_RTP.bin"},
+    {"186_signalSeekbar_P_RTP.bin"},
+    {"187_signalSwitch_P_RTP.bin"},
+    {"188_signalTab_P_RTP.bin"},
+    {"189_signalText_P_RTP.bin"},
+    {"190_signalTransitionLight_P_RTP.bin"},
+    {"191_signalTransition_P_RTP.bin"},
+    {"192_hapticsVideo_P_RTP.bin"},
+};
 #endif
 #ifdef SUPPORT_BLACKSHARK_RTP
 static char aw8697_rtp_blackshark_name[][AW8697_RTP_NAME_MAX] = {
@@ -2137,8 +2323,8 @@ static int16_t aw8697_haptic_effect_strength(struct aw8697 *aw8697)
 static int aw8697_haptic_play_effect_seq(struct aw8697 *aw8697,
 					 unsigned char flag)
 {
-	if (aw8697->effect_id > aw8697->info.effect_id_boundary)
-		return 0;
+	//if (aw8697->effect_id > aw8697->info.effect_id_boundary)
+	//	return 0;
 	//printk("%s:aw8697->effect_id =%d\n", __func__, aw8697->effect_id);
 	//printk("%s:aw8697->activate_mode =%d\n", __func__, aw8697->activate_mode);
 
@@ -2158,7 +2344,11 @@ static int aw8697_haptic_play_effect_seq(struct aw8697 *aw8697,
 			aw8697_haptic_start(aw8697);
 		}
 		if (aw8697->activate_mode == AW8697_HAPTIC_ACTIVATE_RAM_LOOP_MODE) {
-			aw8697_haptic_set_repeat_wav_seq(aw8697, (aw8697->info.effect_id_boundary + 1));
+			if (aw8697->effect_id == aw8697->info.effect_id_boundary) {
+				aw8697_haptic_set_repeat_wav_seq(aw8697, (aw8697->info.effect_id_boundary + 1));
+			} else {
+				aw8697_haptic_set_repeat_wav_seq(aw8697, AW8697_REG_MAIN_LOOP);
+			}
 			aw8697_haptic_play_repeat_seq(aw8697, true);
 		}
 	}
@@ -2672,6 +2862,12 @@ RTP_REQUEST_NORMAL:
 			ret = request_firmware(&rtp_file,
 					       aw8697_rtp_name[aw8697->rtp_file_num],
 					       aw8697->dev);
+			/* try load MIUI 13 firmware */
+			if (ret < 0) {
+				ret = request_firmware(&rtp_file,
+							aw8697_rtp_thirteen_name[aw8697->rtp_file_num],
+							aw8697->dev);
+			}
 			if (ret < 0) {
 				pr_err("%s: failed to read %s\n", __func__,
 				       aw8697_rtp_name[aw8697->rtp_file_num]);
@@ -3878,6 +4074,11 @@ static void aw8697_vibrator_work_routine(struct work_struct *work)
 						1000000), HRTIMER_MODE_REL);
 		} else {
 			/*other mode */
+			aw8697_haptic_set_bst_vol(aw8697, aw8697->info.bst_vol_ram);
+			aw8697_haptic_play_mode(aw8697, AW8697_HAPTIC_RAM_MODE);
+			aw8697_haptic_effect_strength(aw8697);
+			aw8697_haptic_set_gain(aw8697, aw8697->level);
+			aw8697_haptic_start(aw8697);
 		}
 	} else {
 		if (aw8697->wk_lock_flag == 1) {
@@ -5043,6 +5244,11 @@ static int select_pin_ctl(struct aw8697 *aw8697, const char *name)
 		const char *n = pctl_names[i];
 
 		if (!strncmp(n, name, strlen(n))) {
+			if (IS_ERR_OR_NULL(aw8697->pinctrl_state[i])) {
+				printk("pinctrl state '%s' unavailable\n", name);
+				rc = -EINVAL;
+				goto exit;
+			}
 			rc = pinctrl_select_state(aw8697->aw8697_pinctrl,
 					aw8697->pinctrl_state[i]);
 			if (rc)
@@ -5061,7 +5267,7 @@ exit:
 }
 static int aw8697_set_interrupt (struct aw8697 *aw8697)
 {
-	int rc = select_pin_ctl(aw8697, "aw8697_interrupt_active");
+	int rc = select_pin_ctl(aw8697, "awinic_interrupt_high");
 	return rc;
 }
 #endif
@@ -5069,11 +5275,11 @@ static int aw8697_set_interrupt (struct aw8697 *aw8697)
 static int aw8697_hw_reset(struct aw8697 *aw8697)
 {
 #ifdef ENABLE_PIN_CONTROL
-	int rc = select_pin_ctl(aw8697, "aw8697_reset_active");
+	int rc = select_pin_ctl(aw8697, "awinic_reset_high");
 	msleep(5);
-	rc = select_pin_ctl(aw8697, "aw8697_reset_reset");
+	rc = select_pin_ctl(aw8697, "awinic_reset_low");
 	msleep(5);
-	rc = select_pin_ctl(aw8697, "aw8697_reset_active");
+	rc = select_pin_ctl(aw8697, "awinic_reset_high");
 	msleep(3);
 #endif
 	if (!aw8697->enable_pin_control) {
@@ -6645,14 +6851,14 @@ static int aw8697_i2c_probe(struct i2c_client *i2c,
 			pinctrl_lookup_state(aw8697->aw8697_pinctrl, n);
 		if (IS_ERR(state)) {
 			printk("cannot find '%s'\n", n);
-			rc = -EINVAL;
-			//goto exit;
+			continue;
 		}
 		printk("found pin control %s\n", n);
 		aw8697->pinctrl_state[i] = state;
 		aw8697->enable_pin_control = 1;
-		aw8697_set_interrupt(aw8697);
 	}
+	if (aw8697->enable_pin_control)
+		aw8697_set_interrupt(aw8697);
 #endif
 	printk("%s ---%d \n", __func__, __LINE__);
 	if (!aw8697->enable_pin_control) {
@@ -6890,6 +7096,7 @@ static const struct i2c_device_id aw8697_i2c_id[] = {
 MODULE_DEVICE_TABLE(i2c, aw8697_i2c_id);
 
 const static struct of_device_id aw8697_dt_match[] = {
+	{.compatible = "awinic,awinic_haptic"},
 	{.compatible = "awinic,aw8697_haptic"},
 	{},
 };
