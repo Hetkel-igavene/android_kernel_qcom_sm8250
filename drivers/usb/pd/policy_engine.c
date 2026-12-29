@@ -5764,10 +5764,12 @@ static void usbpd_pdo_workfunc(struct work_struct *w)
 			}
 			usbpd_info(&pd->dev, "max_watts=%d, quik_charge:%d, pass_limit:%d\n",
 					pps_max_watts, val.intval, passthrough_curr_max);
-			if (pd->pps_found &&
-					pps_max_watts >= USBPD_SUPER_PPS_POWER)
-				schedule_delayed_work(&pd->pps_auto_req_work,
-						msecs_to_jiffies(3500));
+			/*
+			 * HyperOS userspace (hvdcp_opti) drives PPS/charge pump
+			 * voltage requests by itself; a kernel auto 20V request
+			 * conflicts with its passthrough/CC state machine and
+			 * makes the adapter hard-reset. Keep it disabled.
+			 */
 		}
 		if (pps_max_watts < USBPD_LOW_PPS_POWER && pps_max_watts != 0) {
 			vote(pd->cp_slave_disable_votable, USBPD_VOTER, true, 0);

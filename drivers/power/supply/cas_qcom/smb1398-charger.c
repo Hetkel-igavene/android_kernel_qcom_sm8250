@@ -944,8 +944,10 @@ static int smb1398_div2_cp_get_master_isns(
 	if (rc < 0)
 		return rc;
 
-	if (!chip->smb_en)
-		return -ENODATA;
+	if (!chip->smb_en) {
+		*isns_ua = 0;
+		return 0;
+	}
 
 	/*
 	 * Follow this procedure to read master CP ISNS:
@@ -1003,8 +1005,9 @@ unlock:
 		 * make usbpd pps_monitor wrongly disable the charge pump. */
 		if (temp < -40000 || temp > 150000) {
 			dev_err_ratelimited(chip->dev,
-				"invalid die_temp %d, skip master isns\n", temp);
-			return -ENODATA;
+				"invalid die_temp %d, report master isns 0\n", temp);
+			*isns_ua = 0;
+			return 0;
 		}
 		*isns_ua = calculate_div2_cp_isns_ua(temp);
 		dev_info(chip->dev, "master isns = %duA\n", *isns_ua);
@@ -1028,8 +1031,10 @@ static int smb1398_div2_cp_get_slave_isns(
 	if (rc < 0)
 		return rc;
 
-	if (!chip->smb_en || !chip->slave_en)
-		return -ENODATA;
+	if (!chip->smb_en || !chip->slave_en) {
+		*isns_ua = 0;
+		return 0;
+	}
 
 	/*
 	 * Follow this procedure to read slave CP ISNS:
@@ -1083,8 +1088,9 @@ unlock:
 	if (rc >= 0) {
 		if (temp < -40000 || temp > 150000) {
 			dev_err_ratelimited(chip->dev,
-				"invalid die_temp %d, skip slave isns\n", temp);
-			return -ENODATA;
+				"invalid die_temp %d, report slave isns 0\n", temp);
+			*isns_ua = 0;
+			return 0;
 		}
 		*isns_ua = calculate_div2_cp_isns_ua(temp);
 		dev_info(chip->dev, "slave isns = %duA\n", *isns_ua);
@@ -1726,11 +1732,9 @@ static bool is_psy_voter_available(struct smb1398_chip *chip)
 	}
 
 	if (!chip->wls_psy) {
-			chip->wls_psy = power_supply_get_by_name("wireless");
-			if (!chip->wls_psy) {
-				dev_dbg(chip->dev, "Couldn't find Wireless psy\n");
-				return false;
-		}
+		chip->wls_psy = power_supply_get_by_name("wireless");
+		if (!chip->wls_psy)
+			dev_dbg(chip->dev, "Wireless psy not present (no wls charging)\n");
 	}
 	if (!chip->main_psy) {
 			chip->main_psy = power_supply_get_by_name("main");
