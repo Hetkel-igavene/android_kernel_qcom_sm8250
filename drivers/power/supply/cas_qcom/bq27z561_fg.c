@@ -1427,7 +1427,8 @@ static int fg_get_property(struct power_supply *psy, enum power_supply_property 
 		val->intval = bq->raw_soc;
 		break;
 	case POWER_SUPPLY_PROP_SOC_DECIMAL:
-		val->intval = fg_get_soc_decimal(bq);
+		/* MIUI 120W charge animation reads bms/soc_decimal in 0.01% units */
+		val->intval = bq->raw_soc;
 		break;
 	case POWER_SUPPLY_PROP_SOC_DECIMAL_RATE:
 		val->intval = bq->soc_decimal_rate;

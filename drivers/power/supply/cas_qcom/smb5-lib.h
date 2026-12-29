@@ -806,6 +806,7 @@ struct smb_charger {
 	int			pd_verifed;
 	int			quick_charge_type;
 	int			quick_charge_power;
+	int			fast_charger_type;
 	int			apdo_max;
 	int			passthrough_curr_max;
 	bool			thermal_mode_limit;

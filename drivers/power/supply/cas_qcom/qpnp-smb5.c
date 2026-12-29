@@ -1534,6 +1534,8 @@ static enum power_supply_property smb5_usb_props[] = {
 	POWER_SUPPLY_PROP_SKIN_HEALTH,
 	POWER_SUPPLY_PROP_APDO_MAX,
 	POWER_SUPPLY_PROP_POWER_MAX,
+	POWER_SUPPLY_PROP_FAST_CHARGER_TYPE,
+	POWER_SUPPLY_PROP_CHARGING_SEPARATE,
 };
 
 static int smb5_usb_get_prop(struct power_supply *psy,
@@ -1718,6 +1720,17 @@ static int smb5_usb_get_prop(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_POWER_MAX:
 		val->intval = smblib_get_adapter_power_max(chg);
 		break;
+	case POWER_SUPPLY_PROP_FAST_CHARGER_TYPE:
+		if (chg->fast_charger_type > 0)
+			val->intval = chg->fast_charger_type;
+		else if (chg->real_charger_type == POWER_SUPPLY_TYPE_UNKNOWN)
+			val->intval = 0;
+		else
+			val->intval = 1;
+		break;
+	case POWER_SUPPLY_PROP_CHARGING_SEPARATE:
+		val->intval = 0;
+		break;
 	default:
 		pr_debug("get prop %d is not supported in usb\n", psp);
 		rc = -EINVAL;
@@ -1848,6 +1861,9 @@ static int smb5_usb_set_prop(struct power_supply *psy,
 		break;
 	case POWER_SUPPLY_PROP_APDO_MAX:
 		chg->apdo_max = val->intval;
+		break;
+	case POWER_SUPPLY_PROP_FAST_CHARGER_TYPE:
+		chg->fast_charger_type = val->intval;
 		break;
 	default:
 		pr_debug("set prop %d is not supported\n", psp);
@@ -3129,6 +3145,8 @@ static enum power_supply_property smb5_batt_props[] = {
 	POWER_SUPPLY_PROP_CAPACITY_LEVEL,
 	POWER_SUPPLY_PROP_TIME_TO_FULL_NOW,
 	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
+	POWER_SUPPLY_PROP_THERMAL_CHARGE_CURRENT_MAX,
+	POWER_SUPPLY_PROP_CHARGING_SEPARATE,
 };
 
 #define DEBUG_ACCESSORY_TEMP_DECIDEGC	250
@@ -3175,6 +3193,10 @@ static int smb5_batt_get_prop(struct power_supply *psy,
 		break;
 	case POWER_SUPPLY_PROP_CHARGER_TEMP_MAX:
 		val->intval = chg->charger_temp_max;
+		break;
+	case POWER_SUPPLY_PROP_THERMAL_CHARGE_CURRENT_MAX:
+	case POWER_SUPPLY_PROP_CHARGING_SEPARATE:
+		val->intval = 0;
 		break;
 	case POWER_SUPPLY_PROP_INPUT_CURRENT_LIMITED:
 		rc = smblib_get_prop_input_current_limited(chg, val);

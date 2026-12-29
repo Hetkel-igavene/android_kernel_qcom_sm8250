@@ -395,6 +395,7 @@ struct usbpd {
 	struct work_struct	pdo_work;
 	struct delayed_work	fixed_pdo_work;
 	struct delayed_work	pps_monitor_work;
+	struct delayed_work	pps_auto_req_work;
 	struct hrtimer		timer;
 	bool			sm_queued;
 
@@ -484,6 +485,7 @@ struct usbpd {
 	ktime_t			svdm_start_time;
 	bool			vdm_in_suspend;
 	bool			verify_process;
+	int			verify_retry;
 	bool			verify_done;
 
 	struct list_head	instance;
@@ -2876,6 +2878,7 @@ static void handle_state_snk_wait_for_capabilities(struct usbpd *pd,
 				min_t(size_t, rx_msg->data_len,
 					sizeof(pd->received_pdos)));
 		pd->src_cap_id++;
+		pd->request_reject = 0;
 
 		usbpd_set_state(pd, PE_SNK_EVALUATE_CAPABILITY);
 	} else if (pd->hard_reset_count < 3) {
@@ -3119,6 +3122,7 @@ static bool handle_data_snk_ready(struct usbpd *pd, struct rx_msg *rx_msg)
 				min_t(size_t, rx_msg->data_len,
 					sizeof(pd->received_pdos)));
 		pd->src_cap_id++;
+		pd->request_reject = 0;
 
 		usbpd_set_state(pd, PE_SNK_EVALUATE_CAPABILITY);
 		break;
@@ -3671,6 +3675,8 @@ static void handle_disconnect(struct usbpd *pd)
 	pd->requested_current = 0;
 	pd->selected_pdo = pd->requested_pdo = 0;
 	pd->verify_process = 0;
+	pd->verify_retry = 1;
+	pd->request_reject = 0;
 	pd->verify_done = false;
 	pd->pps_weak_limit = false;
 	pd->last_pdo = 0;
@@ -3683,6 +3689,7 @@ static void handle_disconnect(struct usbpd *pd)
 
 	cancel_delayed_work(&pd->fixed_pdo_work);
 	cancel_delayed_work(&pd->pps_monitor_work);
+	cancel_delayed_work(&pd->pps_auto_req_work);
 	if (pd->batt_2s) {
 		vote(pd->cp_slave_disable_votable, USBPD_VOTER, false, 0);
 		vote(pd->ffc_mode_dis_votable, USBPD_VOTER, false, 0);
@@ -3700,6 +3707,16 @@ static void handle_disconnect(struct usbpd *pd)
 
 	power_supply_set_property(pd->usb_psy,
 			POWER_SUPPLY_PROP_PD_ACTIVE, &val);
+
+	val.intval = 0;
+	power_supply_set_property(pd->usb_psy,
+			POWER_SUPPLY_PROP_QUICK_CHARGE_TYPE, &val);
+	power_supply_set_property(pd->usb_psy,
+			POWER_SUPPLY_PROP_QUICK_CHARGE_POWER, &val);
+	val.intval = 0;
+	power_supply_set_property(pd->usb_psy,
+			POWER_SUPPLY_PROP_FAST_CHARGER_TYPE, &val);
+	pd->vdm_data.reauth = 0;
 
 	if (pd->vbus_enabled) {
 		regulator_disable(pd->vbus);
@@ -4842,6 +4859,25 @@ static ssize_t usbpd_verifed_store(struct device *dev,
 
 	pd->verifed = val;
 	pd->verify_done = true;
+	{
+		union power_supply_propval fc = {0, };
+
+		/* reverse auth 1 = original 120W adapter, other verified = 3 */
+		if (val)
+			fc.intval = (pd->vdm_data.reauth == 1) ? 5 : 3;
+		power_supply_set_property(pd->usb_psy,
+				POWER_SUPPLY_PROP_FAST_CHARGER_TYPE, &fc);
+	}
+	if (val) {
+		pd->verify_retry = 0;
+	} else {
+		union power_supply_propval qval = {0, };
+
+		power_supply_set_property(pd->usb_psy,
+				POWER_SUPPLY_PROP_QUICK_CHARGE_TYPE, &qval);
+		power_supply_set_property(pd->usb_psy,
+				POWER_SUPPLY_PROP_QUICK_CHARGE_POWER, &qval);
+	}
 
 	if (pd->pps_insert || pd->verifed) {
 		ret = pd_send_msg(pd, MSG_GET_SOURCE_CAP, NULL, 0, SOP_MSG);
@@ -4909,6 +4945,32 @@ static ssize_t verify_process_show(struct device *dev,
 	return snprintf(buf, PAGE_SIZE, "%d\n", pd->verify_process);
 }
 static DEVICE_ATTR_RW(verify_process);
+
+static ssize_t usbpd_verify_retry_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	struct usbpd *pd = dev_get_drvdata(dev);
+	int val;
+
+	if (sscanf(buf, "%d\n", &val) != 1) {
+		pd->verify_retry = 0;
+		return -EINVAL;
+	}
+
+	pd->verify_retry = val;
+	usbpd_info(&pd->dev, "batterysecret set usbpd verify retry:%d\n", val);
+
+	return size;
+}
+
+static ssize_t usbpd_verify_retry_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	struct usbpd *pd = dev_get_drvdata(dev);
+
+	return snprintf(buf, PAGE_SIZE, "%d\n", pd->verify_retry);
+}
+static DEVICE_ATTR_RW(usbpd_verify_retry);
 
 static ssize_t adapter_version_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
@@ -5094,6 +5156,7 @@ static struct attribute *usbpd_attrs[] = {
 	&dev_attr_adapter_id.attr,
 	&dev_attr_adapter_svid.attr,
 	&dev_attr_verify_process.attr,
+	&dev_attr_usbpd_verify_retry.attr,
 	&dev_attr_adapter_version.attr,
 	&dev_attr_usbpd_verifed.attr,
 	NULL,
@@ -5431,6 +5494,43 @@ static void source_check_workfunc(struct work_struct *w)
 #define PPS_MONITOR_INSERT_LOOP_US	30000000       /* 30sec */
 
 
+/*
+ * Stock kernel runs a closed-source PPS control loop that requests the
+ * high-voltage APDO after reverse authentication succeeds; the open
+ * source tree lacks it, leaving the contract stuck at 5V/2A. Reproduce
+ * the end state: request the max-voltage PPS APDO once verified.
+ */
+static void usbpd_pps_auto_req_workfunc(struct work_struct *w)
+{
+	struct usbpd *pd = container_of(w, struct usbpd,
+						pps_auto_req_work.work);
+	int i, best = -1, best_mv = 0, best_ma = 0;
+	u32 pdo;
+
+	if (!pd->verifed || !pd->pps_found ||
+			pd->current_state != PE_SNK_READY)
+		return;
+
+	for (i = 0; i < PD_MAX_DATA_OBJ; i++) {
+		pdo = pd->received_pdos[i];
+		if (pdo == 0)
+			break;
+		if (PD_SRC_PDO_TYPE(pdo) != PD_SRC_PDO_TYPE_AUGMENTED)
+			continue;
+		if (PD_APDO_MAX_VOLT(pdo) * 100 > best_mv) {
+			best_mv = PD_APDO_MAX_VOLT(pdo) * 100;
+			best_ma = PD_APDO_MAX_CURR(pdo) * 50;
+			best = i;
+		}
+	}
+	if (best < 0)
+		return;
+
+	usbpd_info(&pd->dev, "auto PPS request: pdo:%d %dmV/%dmA\n",
+			best + 1, best_mv, best_ma);
+	usbpd_select_pdo(pd, best + 1, best_mv * 1000, best_ma * 1000);
+}
+
 static void usbpd_pps_monitor_workfunc(struct work_struct *w)
 {
 	struct usbpd *pd = container_of(w, struct usbpd, pps_monitor_work.work);
@@ -5641,17 +5741,22 @@ static void usbpd_pdo_workfunc(struct work_struct *w)
 		}
 
 		if (pd->verifed) {
-			if (pps_max_watts >= USBPD_SUPER_PPS_POWER)
-				val.intval = QUICK_CHARGE_SUPER;
-			else
-				val.intval = QUICK_CHARGE_TURBE;
+			if (pd->pps_found && pps_max_watts > 0) {
+				if (pps_max_watts >= USBPD_SUPER_PPS_POWER)
+					val.intval = QUICK_CHARGE_SUPER;
+				else
+					val.intval = QUICK_CHARGE_TURBE;
+			} else {
+				val.intval = QUICK_CHARGE_NORMAL;
+			}
 			rc = power_supply_set_property(pd->usb_psy,
 					POWER_SUPPLY_PROP_QUICK_CHARGE_TYPE, &val);
 			if (rc < 0) {
 				usbpd_err(&pd->dev, "failed to set quick charge rc:%d\n", rc);
 			}
 
-			val.intval = pps_max_watts;
+			val.intval = (pd->pps_found && pps_max_watts > 0) ?
+					pps_max_watts : 0;
 			rc = power_supply_set_property(pd->usb_psy,
 					POWER_SUPPLY_PROP_QUICK_CHARGE_POWER, &val);
 			if (rc < 0) {
@@ -5659,6 +5764,10 @@ static void usbpd_pdo_workfunc(struct work_struct *w)
 			}
 			usbpd_info(&pd->dev, "max_watts=%d, quik_charge:%d, pass_limit:%d\n",
 					pps_max_watts, val.intval, passthrough_curr_max);
+			if (pd->pps_found &&
+					pps_max_watts >= USBPD_SUPER_PPS_POWER)
+				schedule_delayed_work(&pd->pps_auto_req_work,
+						msecs_to_jiffies(3500));
 		}
 		if (pps_max_watts < USBPD_LOW_PPS_POWER && pps_max_watts != 0) {
 			vote(pd->cp_slave_disable_votable, USBPD_VOTER, true, 0);
@@ -5715,6 +5824,7 @@ struct usbpd *usbpd_create(struct device *parent)
 	pd = kzalloc(sizeof(*pd), GFP_KERNEL);
 	if (!pd)
 		return ERR_PTR(-ENOMEM);
+	pd->verify_retry = 1;
 
 	device_initialize(&pd->dev);
 	pd->dev.class = &usbpd_class;
@@ -5745,6 +5855,7 @@ struct usbpd *usbpd_create(struct device *parent)
 	INIT_DELAYED_WORK(&pd->src_check_work, source_check_workfunc);
 	INIT_DELAYED_WORK(&pd->fixed_pdo_work, usbpd_fixed_pdo_workfunc);
 	INIT_DELAYED_WORK(&pd->pps_monitor_work, usbpd_pps_monitor_workfunc);
+	INIT_DELAYED_WORK(&pd->pps_auto_req_work, usbpd_pps_auto_req_workfunc);
 	INIT_WORK(&pd->disable_active_work, usbpd_disable_active_work);
 	hrtimer_init(&pd->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	pd->timer.function = pd_timeout;
