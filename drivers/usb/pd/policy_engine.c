@@ -5554,6 +5554,18 @@ static void usbpd_pps_monitor_workfunc(struct work_struct *w)
 		interval = PPS_MONITOR_LOOP_TIME;
 		goto end;
 	}
+
+	/*
+	 * On 2S battery designs userspace (hvdcp_opti) owns the charge pump
+	 * state machine, and the ISNS ADC calibration here can report a fake
+	 * large value when the pump is not switching. Skip the legacy
+	 * dangerous-current votes so they don't kill the charge pump.
+	 */
+	if (pd->batt_2s) {
+		check = 0;
+		goto end;
+	}
+
 	rc = power_supply_get_property(pd->cp_psy,
 				POWER_SUPPLY_PROP_CP_ISNS, &val);
 	if (!rc) {

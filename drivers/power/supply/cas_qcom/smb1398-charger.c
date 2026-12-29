@@ -1000,15 +1000,6 @@ static int smb1398_div2_cp_get_master_isns(
 unlock:
 	mutex_unlock(&chip->die_chan_lock);
 	if (rc >= 0) {
-		/* Reject implausible ADC readings (floating/unconnected thermistor)
-		 * instead of converting them into a fake large ISNS, which would
-		 * make usbpd pps_monitor wrongly disable the charge pump. */
-		if (temp < -40000 || temp > 150000) {
-			dev_err_ratelimited(chip->dev,
-				"invalid die_temp %d, report master isns 0\n", temp);
-			*isns_ua = 0;
-			return 0;
-		}
 		*isns_ua = calculate_div2_cp_isns_ua(temp);
 		dev_info(chip->dev, "master isns = %duA\n", *isns_ua);
 	}
@@ -1086,12 +1077,6 @@ unlock:
 	mutex_unlock(&chip->die_chan_lock);
 
 	if (rc >= 0) {
-		if (temp < -40000 || temp > 150000) {
-			dev_err_ratelimited(chip->dev,
-				"invalid die_temp %d, report slave isns 0\n", temp);
-			*isns_ua = 0;
-			return 0;
-		}
 		*isns_ua = calculate_div2_cp_isns_ua(temp);
 		dev_info(chip->dev, "slave isns = %duA\n", *isns_ua);
 	}
