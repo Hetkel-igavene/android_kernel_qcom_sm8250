@@ -868,6 +868,16 @@ static int smb1398_get_die_temp(struct smb1398_chip *chip, int *temp)
 		dev_err(chip->dev, "read die_temp_chan failed, rc=%d\n", rc);
 	} else {
 		*temp = die_temp_deciC / 100;
+		/*
+		 * The smb1390_therm ADC channel does not give a usable die
+		 * temperature on this DT (reads ~419C / ~131C). Clamp bogus
+		 * values so userspace hvdcp_opti doesn't keep cp_hot=true and
+		 * throttle the charge pump.
+		 */
+		if (*temp > 850 || *temp < -200) {
+			dev_dbg(chip->dev, "bogus die temp %d, clamp to 35C\n", *temp);
+			*temp = 350;
+		}
 		dev_dbg(chip->dev, "get die temp %d\n", *temp);
 	}
 

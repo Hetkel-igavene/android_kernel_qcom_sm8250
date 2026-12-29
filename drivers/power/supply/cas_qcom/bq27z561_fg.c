@@ -31,6 +31,7 @@
 #include <linux/random.h>
 #include <linux/ktime.h>
 #include <linux/pmic-voter.h>
+#include <linux/sysfs.h>
 #include "step-chg-jeita.h"
 
 enum print_reason {
@@ -2681,6 +2682,26 @@ static int bq_fg_probe(struct i2c_client *client,
 	ret = sysfs_create_group(&bq->dev->kobj, &fg_attr_group);
 	if (ret)
 		bq_dbg(PR_OEM, "Failed to register sysfs:%d\n", ret);
+
+	/*
+	 * HyperOS userspace (batterysecret) opens the fuel gauge digest node via
+	 * the hardcoded path /sys/devices/platform/soc/884000.i2c/i2c-4/4-0055/
+	 * verify_digest, while on this DT the gauge sits on a94000.i2c/i2c-4.
+	 * Expose an i2c-4 alias under 884000.i2c so battery authentication can
+	 * succeed (otherwise BMS_FG_VERIFY caps FCC at 2A forever).
+	 */
+	{
+		struct device *i2c_alias = bus_find_device_by_name(
+				&platform_bus_type, NULL, "884000.i2c");
+		if (i2c_alias) {
+			int lrc = sysfs_create_link(&i2c_alias->kobj,
+					&client->adapter->dev.kobj, "i2c-4");
+			bq_dbg(PR_OEM, "i2c-4 alias link rc=%d\n", lrc);
+			put_device(i2c_alias);
+		} else {
+			bq_dbg(PR_OEM, "884000.i2c platform device not found\n");
+		}
+	}
 
 	INIT_DELAYED_WORK(&bq->monitor_work, fg_monitor_workfunc);
 	schedule_delayed_work(&bq->monitor_work, 10 * HZ);
